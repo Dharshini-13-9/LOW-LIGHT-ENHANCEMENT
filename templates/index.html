@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Low-Light Image Enhancement</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --night:#141a2e; --dusk:#212a46; --line:#46527a; --text:#eef0f8; --muted:#aab2d0; --lamp:#ffc65c; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; font-family:Sora,system-ui,sans-serif; color:var(--text);
+         background:linear-gradient(var(--night) 55%, #2c3357); }
+  main { max-width:860px; margin:auto; padding:48px 20px; text-align:center; }
+  h1 { font-size:clamp(1.8rem,5vw,3rem); line-height:1.15; margin:0 0 12px; }
+  p { color:var(--muted); line-height:1.6; }
+  form { background:var(--dusk); border:2px dashed var(--line); border-radius:20px; padding:28px; margin:28px 0; }
+  input[type=file] { max-width:100%; color:var(--muted); font:inherit; display:block; margin:0 auto 20px; }
+  button, .download { font:600 1rem Sora,system-ui,sans-serif; background:var(--lamp); color:var(--night);
+         border:0; border-radius:999px; padding:13px 30px; cursor:pointer; text-decoration:none; display:inline-block; }
+  button:disabled { opacity:.6; cursor:wait; }
+  :focus-visible { outline:3px solid var(--lamp); outline-offset:3px; }
+  .error { color:#ffb4a8; }
+  .compare { position:relative; display:inline-block; max-width:100%; border-radius:14px; overflow:hidden; line-height:0; }
+  .compare img { display:block; max-width:100%; height:auto; }
+  .compare .before { position:absolute; inset:0; width:100%; height:100%; clip-path:inset(0 50% 0 0); }
+  .divider { position:absolute; top:0; bottom:0; left:50%; width:3px; margin-left:-1.5px; background:var(--lamp); }
+  .compare input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize; }
+  .compare:focus-within { outline:3px solid var(--lamp); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Low-Light Image Enhancement</h1>
+  <p>Upload a dark photo and our U-Net model will brighten it.</p>
+
+  <form method="post" enctype="multipart/form-data">
+    <input type="file" name="image" accept="image/*" aria-label="Choose a photo" required>
+    <button>Enhance photo</button>
+    <p id="status" aria-live="polite">JPG or PNG, up to 10 MB</p>
+  </form>
+
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+  {% if after %}
+  <div class="compare">
+    <img src="{{ after }}" alt="Enhanced photo">
+    <img class="before" src="{{ before }}" alt="Original photo">
+    <div class="divider"></div>
+    <input type="range" min="0" max="100" value="50" aria-label="Compare original and enhanced">
+  </div>
+  <p>Drag across the photo. Original on the left, enhanced on the right.</p>
+  <a class="download" href="{{ after }}" download="enhanced.png">Download enhanced photo</a>
+  {% endif %}
+</main>
+<script>
+  document.querySelector('form').addEventListener('submit', e => {
+    const b = e.target.querySelector('button');
+    b.disabled = true; b.textContent = 'Enhancing…';
+    document.getElementById('status').textContent = 'This can take a minute on the free server.';
+  });
+  const slider = document.querySelector('input[type=range]');
+  if (slider) slider.addEventListener('input', () => {
+    document.querySelector('.before').style.clipPath = `inset(0 ${100 - slider.value}% 0 0)`;
+    document.querySelector('.divider').style.left = slider.value + '%';
+  });
+</script>
+</body>
+</html>
