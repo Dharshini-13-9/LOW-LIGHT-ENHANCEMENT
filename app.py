@@ -1,5 +1,6 @@
 import base64, io
 import torch
+torch.set_num_threads(1)
 import torch.nn as nn
 import torchvision.transforms as T
 from flask import Flask, request
@@ -89,6 +90,7 @@ def index():
         return FORM
     try:
         img = Image.open(request.files["image"]).convert("RGB")
+        img.thumbnail((1024, 1024))
     except OSError:
         return FORM + "<p>That file is not a readable image.</p>", 400
     x = T.Compose([T.Resize((256, 256)), T.ToTensor()])(img).unsqueeze(0)
